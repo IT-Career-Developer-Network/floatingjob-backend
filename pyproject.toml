@@ -1,0 +1,72 @@
+[tool.uv.workspace]
+members = ["apps/*", "packages/*"]
+
+[dependency-groups]
+dev = [
+    "alembic>=1.18.5",
+    "lefthook>=2.1.10",
+    "mypy>=2.3.0",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "python-dotenv>=1.2.2",
+    "ruff>=0.16.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["apps/*/src", "packages/*/src"]
+# ruff format은 마크다운을 순회하며 ```python 코드블록을 재작성합니다.
+# 문서의 예제 코드가 조용히 바뀌는 것을 막기 위해 제외합니다.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # Pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "RUF",  # Ruff 고유 규칙
+]
+# 줄 길이는 ruff format이 담당합니다. E501을 켜두면 포매터가
+# 줄일 수 없는 긴 문자열·주석에서 고칠 수 없는 에러가 남습니다.
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+warn_unused_configs = true
+# src 레이아웃이므로 각 멤버의 src를 모듈 검색 경로에 올립니다.
+# 멤버 추가 시 갱신이 필요합니다 (README.md의 "새 워크스페이스 멤버 추가" 참조).
+mypy_path = ["apps/api/src", "packages/database/src"]
+# glob은 CLI 인자가 아니라 이 키에서만 확장됩니다. 목록을 늘릴 때의 제약은 README.md 참조.
+files = [
+    "apps/*/src/**/*.py",
+    "apps/*/tests/**/*.py",
+    "apps/*/scripts/**/*.py",
+    "packages/*/src/**/*.py",
+]
+# tests/ 에는 __init__.py가 없어, 이 옵션이 없으면 멤버마다 같은 이름의
+# 테스트 모듈(test_handler)이 중복으로 잡혀 실패합니다.
+explicit_package_bases = true
+
+# aurora-dsql-sqlalchemy는 py.typed 마커가 없어 strict에서
+# import-untyped 오류가 나므로 이 모듈만 예외로 둡니다.
+[[tool.mypy.overrides]]
+module = "aurora_dsql_sqlalchemy"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["apps", "packages"]
+# --import-mode 는 ini 키가 없고 CLI 플래그만 존재하므로 addopts에 넣습니다.
+# importlib 모드가 아니면 테스트를 가진 멤버가 둘 이상일 때 같은 이름의
+# 테스트 파일(각 멤버의 tests/test_handler.py)이 서로 충돌해 수집 단계에서
+# 실패합니다.
+addopts = "--cov --cov-report=term-missing --import-mode=importlib"
+
+[tool.coverage.run]
+branch = true
+source = ["apps", "packages"]
+omit = ["*/tests/*"]

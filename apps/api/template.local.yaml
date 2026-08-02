@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+# 로컬 개발 전용 템플릿입니다. 이 템플릿으로 `sam deploy` 하지 마세요.
+# 실행: uv run --package api dev. 구조 설명: docs/conventions.md
+
+Description: api local development stack (not a deployment path)
+
+Parameters:
+  # dev.py가 호스트 아키텍처를 계산해 --parameter-overrides로 넘깁니다. 기본값을
+  # 두지 않는 것은 옳은 값이 머신마다 다르기 때문입니다. 다만 sam은 값이 없어도
+  # 그대로 뜨므로, 이 템플릿은 dev.py를 통해서만 실행합니다.
+  FunctionArchitecture:
+    Type: String
+    AllowedValues:
+      - arm64
+      - x86_64
+    Description: Instruction set of the emulated Lambda container (host architecture)
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 512
+
+Resources:
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      # 브라우저에서 직접 호출하는 경우에만 필요합니다.
+      CorsConfiguration:
+        AllowOrigins:
+          - http://localhost:3000
+        AllowHeaders:
+          - content-type
+          - authorization
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          - OPTIONS
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: api-local
+      PackageType: Zip
+      Runtime: python3.14
+      Handler: api.handler.lambda_handler
+      # src는 마운트되어 수정이 재빌드 없이 반영됩니다 (docs/conventions.md)
+      CodeUri: src
+      Architectures:
+        - !Ref FunctionArchitecture
+      Layers:
+        - !Ref DepsLayer
+      Environment:
+        Variables:
+          POWERTOOLS_SERVICE_NAME: api
+          POWERTOOLS_LOG_LEVEL: INFO
+          # 선언된 변수만 --env-vars로 덮어쓸 수 있어 빈 값으로 선언합니다.
+          # 실제 값은 apps/api/.env에서 dev.py가 주입 (docs/conventions.md)
+          DB_BACKEND: ""
+          DATABASE_URL: ""
+          DSQL_ENDPOINT: ""
+          DSQL_USER: ""
+      Events:
+        AnyRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: ANY
+        RootRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /
+            Method: ANY
+
+  # 의존성 레이어. dev.py가 .deps/python 을 자동으로 채웁니다 (docs/conventions.md)
+  DepsLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: api-local-deps
+      ContentUri: .deps
+      CompatibleRuntimes:
+        - python3.14
+      # 선언일 뿐이고 실제 내용물은 dev.py가 호스트에 맞춰 채웁니다.
+      CompatibleArchitectures:
+        - arm64
+        - x86_64
+
+Outputs:
+  ApiUrl:
+    Description: Local API endpoint (sam local start-api --port 8000)
+    Value: http://127.0.0.1:8000

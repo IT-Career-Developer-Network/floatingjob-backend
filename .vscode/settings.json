@@ -1,0 +1,48 @@
+{
+  // 인터프리터
+  // Windows에서는 ".venv/Scripts/python.exe"로 바꿔야 합니다.
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  // 이 프로젝트는 uv run으로 실행하므로 터미널에서 venv 활성화가 필요 없습니다.
+  "python.terminal.activateEnvironment": false,
+
+  // Ruff (format + lint)
+  // 이걸 켜지 않으면 에디터와 CI가 서로 다른 ruff 버전으로 동작해
+  // "로컬에선 통과하는데 CI에서 깨지는" 상황이 생깁니다.
+  "ruff.importStrategy": "fromEnvironment",
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "explicit",
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+
+  // mypy
+  "mypy-type-checker.importStrategy": "fromEnvironment",
+  // 기본값 "file"은 열려 있는 파일 하나만 검사합니다. 루트 pyproject.toml의
+  // [tool.mypy] files/mypy_path/explicit_package_bases 설정은 워크스페이스
+  // 전체를 전제로 하므로, "workspace"로 두어야 `uv run mypy`와 결과가 같습니다.
+  "mypy-type-checker.reportingScope": "workspace",
+
+  // pytest
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  // 루트 pyproject.toml의 addopts에 --cov가 들어 있는데, coverage.py는
+  // sys.settrace를 쓰기 때문에 디버거와 충돌해 테스트 중단점이 걸리지 않습니다.
+  // --no-cov로 Test Explorer에서만 커버리지를 끕니다.
+  // `uv run pytest`(로컬·CI)는 그대로 커버리지를 측정합니다.
+  "python.testing.pytestArgs": ["--no-cov"],
+
+  // Pylance
+  "python.languageServer": "Pylance",
+  // 타입 검사의 기준은 mypy strict입니다. Pylance를 strict로 두면 같은 오류를
+  // 두 번 보고하므로, 편집 중 빠른 피드백용으로 basic만 켭니다.
+  "python.analysis.typeCheckingMode": "basic",
+  // src 레이아웃이라 apps/api/src를 모듈 검색 경로에 올립니다.
+  // uv가 만든 .venv의 api.pth에도 같은 경로가 들어 있지만, 그쪽은 절대 경로라
+  // 머신마다 달라집니다. 여기 있는 워크스페이스 상대 경로가 이식 가능한 쪽입니다.
+  // 멤버를 추가하면 [tool.mypy]의 mypy_path와 함께 이 목록도 갱신하세요.
+  "python.analysis.extraPaths": ["apps/api/src", "packages/database/src"]
+}

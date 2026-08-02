@@ -1,0 +1,28 @@
+[project]
+name = "api"
+version = "0.1.0"
+description = "api Lambda function (API Gateway HTTP API)"
+authors = [
+    { name = "narumir", email = "narumir@narumir.io" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "aws-lambda-powertools>=3.31.1",
+    "database",
+    "pydantic>=2.13.4",
+]
+
+# 로컬 개발용 명령입니다. uv run --package api dev
+[project.scripts]
+dev = "api.dev:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+# dev.py는 로컬 전용이므로 배포 휠에서 제외합니다.
+[tool.uv.build-backend]
+wheel-exclude = ["src/api/dev.py"]
+
+[tool.uv.sources]
+database = { workspace = true }
