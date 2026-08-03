@@ -66,13 +66,17 @@ uv add --dev <패키지>            # 워크스페이스 공용 dev 도구 추�
 - `mypy_path`에 새 멤버의 `src`를 추가합니다. 빠뜨리면 mypy가 그 패키지를 모듈 검색 경로에 올리지 못해, 다른 멤버에서의 import가 해석되지 않습니다.
 - `packages/*`에 첫 테스트를 만들었다면 `files`에 `packages/*/tests/**/*.py`를 추가합니다. 매칭이 0건인 패턴은 mypy가 건너뛰지 않고 패턴 문자열 자체를 파일 이름으로 취급해 Duplicate module 에러를 내므로, 미리 넣어둘 수 없습니다.
 
-## api 로컬 서버
+## 로컬 서버
+
+일반 사용자용 `api`와 admin용 `admin-api`는 각각 별도의 Lambda와 HTTP API입니다. 명령도 따로이고 포트가 달라 동시에 띄울 수 있습니다.
 
 ```sh
-uv run --package api dev
+uv run --package api api-dev          # http://127.0.0.1:8000
+uv run --package admin-api admin-dev  # http://127.0.0.1:8001
 ```
 
-- `http://127.0.0.1:8000` 에서 API가 뜹니다. 확인: `curl http://127.0.0.1:8000/health`
+- 확인: `curl http://127.0.0.1:8000/health`, `curl http://127.0.0.1:8001/health`
+- 명령 이름에 앱 이름이 들어가는 것은 워크스페이스 멤버가 `.venv/bin`을 공유하기 때문입니다. 둘 다 `dev`로 두면 한쪽이 다른 쪽을 덮어씁니다.
 
 ## 디버깅 (VS Code)
 

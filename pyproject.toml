@@ -40,7 +40,7 @@ strict = true
 warn_unused_configs = true
 # src 레이아웃이므로 각 멤버의 src를 모듈 검색 경로에 올립니다.
 # 멤버 추가 시 갱신이 필요합니다 (README.md의 "새 워크스페이스 멤버 추가" 참조).
-mypy_path = ["apps/api/src", "packages/database/src"]
+mypy_path = ["apps/api/src", "apps/admin-api/src", "packages/database/src"]
 # glob은 CLI 인자가 아니라 이 키에서만 확장됩니다. 목록을 늘릴 때의 제약은 README.md 참조.
 files = [
     "apps/*/src/**/*.py",
