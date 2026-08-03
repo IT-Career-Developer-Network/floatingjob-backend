@@ -19,6 +19,21 @@
       "justMyCode": false
     },
     {
+      "name": "admin-api: Lambda 핸들러 (열린 event 파일)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/apps/admin-api/scripts/invoke_local.py",
+      "args": ["${file}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": {
+        "POWERTOOLS_SERVICE_NAME": "admin-api",
+        "POWERTOOLS_LOG_LEVEL": "DEBUG",
+        "POWERTOOLS_DEV": "true"
+      },
+      "justMyCode": false
+    },
+    {
       "name": "pytest: 현재 파일",
       "type": "debugpy",
       "request": "launch",

@@ -82,5 +82,5 @@ uv run --package admin-api admin-dev  # http://127.0.0.1:8001
 
 `.vscode/launch.json`에 구성이 준비되어 있습니다.
 
-- `api: Lambda 핸들러 (열린 event 파일)`: `apps/api/src/api/handler.py`에 중단점을 걸고, `apps/api/events/`의 이벤트 JSON을 편집기에서 연 상태로 F5. 열려 있는 파일을 이벤트로 사용해 핸들러를 직접 호출합니다.
+- `api: Lambda 핸들러 (열린 event 파일)` / `admin-api: Lambda 핸들러 (열린 event 파일)`: 해당 앱의 `handler.py`에 중단점을 걸고, 그 앱 `events/`의 이벤트 JSON을 편집기에서 연 상태로 F5. 열려 있는 파일을 이벤트로 사용해 핸들러를 직접 호출합니다.
 - `pytest: 현재 파일` / `pytest: 전체`: 테스트를 디버거로 실행합니다. Test Explorer에서도 같은 설정으로 디버그할 수 있습니다.
