@@ -1,0 +1,25 @@
+[project]
+name = "admin-api"
+version = "0.1.0"
+description = "admin-api Lambda function (API Gateway HTTP API)"
+authors = [
+    { name = "narumir", email = "narumir@narumir.io" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "aws-lambda-powertools>=3.31.1",
+    "pydantic>=2.13.4",
+]
+
+# 로컬 개발용 명령입니다. uv run --package admin-api admin-dev
+# 워크스페이스가 .venv/bin을 공유하므로 api의 명령과 이름이 겹치면 안 됩니다.
+[project.scripts]
+admin-dev = "admin_api.dev:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+# dev.py는 로컬 전용이므로 배포 휠에서 제외합니다.
+[tool.uv.build-backend]
+wheel-exclude = ["src/admin_api/dev.py"]

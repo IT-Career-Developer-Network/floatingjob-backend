@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 
 # 로컬 개발 전용 템플릿입니다. 이 템플릿으로 `sam deploy` 하지 마세요.
-# 실행: uv run --package api dev. 구조 설명: docs/conventions.md
+# 실행: uv run --package api api-dev. 구조 설명: docs/conventions.md
 
 Description: api local development stack (not a deployment path)
 

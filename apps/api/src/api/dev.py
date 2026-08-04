@@ -1,4 +1,4 @@
-"""로컬 개발 서버 실행기: uv run --package api dev
+"""로컬 개발 서버 실행기: uv run --package api api-dev
 
 .deps 레이어를 최신으로 만든 뒤 sam local start-api를 실행합니다.
 추가 인자는 sam에 그대로 전달됩니다. 구조와 갱신 규칙은 docs/conventions.md 참조.

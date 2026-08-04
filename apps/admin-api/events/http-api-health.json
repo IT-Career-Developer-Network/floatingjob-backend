@@ -1,0 +1,30 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /health",
+  "rawPath": "/health",
+  "rawQueryString": "",
+  "headers": {
+    "accept": "*/*",
+    "host": "abc123.execute-api.ap-northeast-2.amazonaws.com",
+    "user-agent": "vscode-debug"
+  },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "abc123",
+    "domainName": "abc123.execute-api.ap-northeast-2.amazonaws.com",
+    "domainPrefix": "abc123",
+    "requestId": "5f8e9c1b-0000-4000-8000-000000000000",
+    "routeKey": "GET /health",
+    "stage": "$default",
+    "time": "01/Jan/2026:00:00:00 +0000",
+    "timeEpoch": 1767225600000,
+    "http": {
+      "method": "GET",
+      "path": "/health",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "1.2.3.4",
+      "userAgent": "vscode-debug"
+    }
+  },
+  "isBase64Encoded": false
+}
