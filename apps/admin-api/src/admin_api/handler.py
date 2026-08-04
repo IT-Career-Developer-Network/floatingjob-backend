@@ -14,6 +14,12 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.post("/login")
+def login() -> dict[str, str]:
+    # TODO: 회의에서 인증 방식(Session/JWT, TOTP, Passkey 등) 확정 후 구현
+    return {"status": "ok"}
+
+
 @logger.inject_lambda_context(correlation_id_path=correlation_paths.API_GATEWAY_HTTP)
 def lambda_handler(event: dict[str, Any], context: LambdaContext) -> dict[str, Any]:
     return app.resolve(event, context)
