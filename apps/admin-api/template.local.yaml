@@ -58,6 +58,10 @@ Resources:
         Variables:
           POWERTOOLS_SERVICE_NAME: admin-api
           POWERTOOLS_LOG_LEVEL: INFO
+          # 로컬 전용 값입니다. host.docker.internal은 컨테이너에서 호스트 머신을
+          # 가리키는 Docker 제공 주소입니다 (컨테이너 안에서 localhost는 자기 자신).
+          DB_BACKEND: postgres
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@host.docker.internal:5433/floatingjob
       Events:
         AnyRoute:
           Type: HttpApi

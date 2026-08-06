@@ -5,18 +5,15 @@ from aws_lambda_powertools.event_handler import APIGatewayHttpResolver
 from aws_lambda_powertools.logging import correlation_paths
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
+from admin_api.auth import controller as auth_controller
+
 logger = Logger()
 app = APIGatewayHttpResolver(enable_validation=True)
+app.include_router(auth_controller.router)
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-@app.post("/login")
-def login() -> dict[str, str]:
-    # TODO: 회의에서 인증 방식(Session/JWT, TOTP, Passkey 등) 확정 후 구현
     return {"status": "ok"}
 
 
