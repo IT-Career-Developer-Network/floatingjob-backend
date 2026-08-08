@@ -48,3 +48,4 @@
 
 | 문서 | 설명 |
 |---|---|
+| [0001-argon2-lambda-tuning.md](docs/decisions/0001-argon2-lambda-tuning.md) | admin-api 비밀번호 해싱 argon2 파라미터를 512MB Lambda의 실제 가용 코어 수에 맞춘 이유 |
