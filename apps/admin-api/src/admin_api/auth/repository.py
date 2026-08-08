@@ -5,6 +5,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from database.entities.admin import Admin
+from database.entities.admin_invite import AdminInvite
 from database.entities.admin_session import AdminSession
 
 
@@ -17,6 +18,12 @@ class AdminRepository:
 
     def get_by_id(self, admin_id: uuid.UUID) -> Admin | None:
         return self._session.get(Admin, admin_id)
+
+    def create(self, email: str, password_hash: str) -> Admin:
+        record = Admin(email=email, password_hash=password_hash)
+        self._session.add(record)
+        self._session.flush()
+        return record
 
 
 class SessionRepository:
@@ -39,3 +46,36 @@ class SessionRepository:
 
     def delete_by_token_hash(self, token_hash: str) -> None:
         self._session.execute(delete(AdminSession).where(AdminSession.token_hash == token_hash))
+
+
+class InviteRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def create(
+        self,
+        email: str,
+        token_hash: str,
+        invited_by_admin_id: uuid.UUID,
+        expires_at: datetime,
+    ) -> AdminInvite:
+        record = AdminInvite(
+            email=email,
+            token_hash=token_hash,
+            invited_by_admin_id=invited_by_admin_id,
+            expires_at=expires_at,
+        )
+        self._session.add(record)
+        self._session.flush()
+        return record
+
+    def get_valid_by_token_hash(self, token_hash: str, now: datetime) -> AdminInvite | None:
+        return self._session.scalar(
+            select(AdminInvite).where(
+                AdminInvite.token_hash == token_hash,
+                AdminInvite.expires_at > now,
+            )
+        )
+
+    def delete(self, invite_id: uuid.UUID) -> None:
+        self._session.execute(delete(AdminInvite).where(AdminInvite.id == invite_id))

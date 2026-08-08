@@ -11,6 +11,7 @@ dependencies = [
     "aws-lambda-powertools>=3.31.1",
     "database",
     "pydantic[email]>=2.13.4",
+    "pyotp>=2.9.0",
 ]
 
 # 로컬 개발용 명령입니다. uv run --package admin-api admin-dev

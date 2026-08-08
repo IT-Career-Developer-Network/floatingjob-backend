@@ -1,6 +1,7 @@
 import json
 from typing import Any
 
+import pyotp
 import pytest
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
@@ -137,3 +138,113 @@ def test_logout_invalidates_session(admin: Admin, context: LambdaContext) -> Non
 
     me_response = lambda_handler(build_event("GET", "/me", cookies=[cookie]), context)
     assert me_response["statusCode"] == 401
+
+
+def _login(context: LambdaContext, totp_code: str | None = None) -> str:
+    body: dict[str, Any] = {"email": EMAIL, "password": PASSWORD}
+    if totp_code is not None:
+        body["totp_code"] = totp_code
+    response = lambda_handler(build_event("POST", "/login", body=body), context)
+    assert response["statusCode"] == 200, response["body"]
+    return _extract_session_cookie(response)
+
+
+def test_totp_setup_and_confirm_enables_two_factor(admin: Admin, context: LambdaContext) -> None:
+    cookie = _login(context)
+
+    setup_response = lambda_handler(build_event("POST", "/totp/setup", cookies=[cookie]), context)
+    assert setup_response["statusCode"] == 200
+    secret = json.loads(setup_response["body"])["secret"]
+
+    code = pyotp.TOTP(secret).now()
+    confirm_response = lambda_handler(
+        build_event("POST", "/totp/confirm", body={"code": code}, cookies=[cookie]), context
+    )
+    assert confirm_response["statusCode"] == 200
+
+    # 이후 로그인은 TOTP 코드 없이는 거부됩니다.
+    rejected = lambda_handler(
+        build_event("POST", "/login", body={"email": EMAIL, "password": PASSWORD}), context
+    )
+    assert rejected["statusCode"] == 401
+
+    accepted_cookie = _login(context, totp_code=pyotp.TOTP(secret).now())
+    me_response = lambda_handler(build_event("GET", "/me", cookies=[accepted_cookie]), context)
+    assert json.loads(me_response["body"])["totp_enabled"] is True
+
+
+def test_totp_confirm_rejects_wrong_code(admin: Admin, context: LambdaContext) -> None:
+    cookie = _login(context)
+    lambda_handler(build_event("POST", "/totp/setup", cookies=[cookie]), context)
+
+    response = lambda_handler(
+        build_event("POST", "/totp/confirm", body={"code": "000000"}, cookies=[cookie]), context
+    )
+
+    assert response["statusCode"] == 400
+
+
+def test_invite_then_accept_creates_new_admin(admin: Admin, context: LambdaContext) -> None:
+    cookie = _login(context)
+    invite_email = "invitee@example.com"
+
+    invite_response = lambda_handler(
+        build_event("POST", "/admins/invite", body={"email": invite_email}, cookies=[cookie]),
+        context,
+    )
+    assert invite_response["statusCode"] == 201
+    token = json.loads(invite_response["body"])["token"]
+
+    accept_response = lambda_handler(
+        build_event(
+            "POST",
+            "/admins/accept-invite",
+            body={"token": token, "password": "another-strong-password"},
+        ),
+        context,
+    )
+    assert accept_response["statusCode"] == 201
+
+    new_admin_login = lambda_handler(
+        build_event(
+            "POST",
+            "/login",
+            body={"email": invite_email, "password": "another-strong-password"},
+        ),
+        context,
+    )
+    assert new_admin_login["statusCode"] == 200
+
+
+def test_invite_rejects_existing_email(admin: Admin, context: LambdaContext) -> None:
+    cookie = _login(context)
+
+    response = lambda_handler(
+        build_event("POST", "/admins/invite", body={"email": EMAIL}, cookies=[cookie]), context
+    )
+
+    assert response["statusCode"] == 409
+
+
+def test_accept_invite_rejects_reused_token(admin: Admin, context: LambdaContext) -> None:
+    cookie = _login(context)
+    invite_response = lambda_handler(
+        build_event("POST", "/admins/invite", body={"email": "once@example.com"}, cookies=[cookie]),
+        context,
+    )
+    token = json.loads(invite_response["body"])["token"]
+    accept_body = {"token": token, "password": "another-strong-password"}
+
+    first = lambda_handler(build_event("POST", "/admins/accept-invite", body=accept_body), context)
+    assert first["statusCode"] == 201
+
+    second = lambda_handler(build_event("POST", "/admins/accept-invite", body=accept_body), context)
+    assert second["statusCode"] == 400
+
+
+def test_invite_requires_authentication(context: LambdaContext) -> None:
+    response = lambda_handler(
+        build_event("POST", "/admins/invite", body={"email": "x@example.com"}), context
+    )
+
+    assert response["statusCode"] == 401
