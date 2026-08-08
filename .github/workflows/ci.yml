@@ -78,5 +78,6 @@ jobs:
       - run: uv sync --locked
 
       - run: uv run --package database alembic upgrade head
+        working-directory: packages/database
 
       - run: uv run pytest
