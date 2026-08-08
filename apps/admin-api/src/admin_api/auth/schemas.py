@@ -8,8 +8,13 @@ class StatusResponse(BaseModel):
     status: Literal["ok"] = "ok"
 
 
-class ErrorResponse(BaseModel):
-    message: str
+class ProblemDetail(BaseModel):
+    """RFC 9457(Problem Details for HTTP APIs) 응답 본문."""
+
+    type: str
+    title: str
+    status: int
+    detail: str | None = None
 
 
 class LoginRequest(BaseModel):

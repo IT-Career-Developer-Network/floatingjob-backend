@@ -38,6 +38,10 @@ class InvalidInviteError(Exception):
     pass
 
 
+class NotAuthenticatedError(Exception):
+    """세션 쿠키가 없거나 유효하지 않은 경우."""
+
+
 class AuthService:
     def login(self, email: str, password: str, totp_code: str | None) -> str:
         """이메일·비밀번호(+TOTP 활성 시 코드)를 검증하고, 세션 토큰을 반환합니다."""
