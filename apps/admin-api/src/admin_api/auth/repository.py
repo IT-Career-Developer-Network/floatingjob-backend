@@ -47,6 +47,11 @@ class SessionRepository:
     def delete_by_token_hash(self, token_hash: str) -> None:
         self._session.execute(delete(AdminSession).where(AdminSession.token_hash == token_hash))
 
+    def delete_expired(self, now: datetime) -> None:
+        """만료된 세션 row를 정리합니다. 로그아웃하지 않고 방치된 세션은 삭제 API가
+        호출될 일이 없으므로, 세션을 만지는 요청(로그인·조회)에 얹어 기회적으로 청소합니다."""
+        self._session.execute(delete(AdminSession).where(AdminSession.expires_at <= now))
+
 
 class InviteRepository:
     def __init__(self, session: Session) -> None:

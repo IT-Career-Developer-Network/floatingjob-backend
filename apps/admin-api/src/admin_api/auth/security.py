@@ -12,7 +12,14 @@ import pyotp
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-_password_hasher = PasswordHasher()
+# argon2-cffi 기본값(parallelism=4)은 물리 코어 4개를 가정합니다. 이 함수는
+# admin-api Lambda(template.local.yaml Globals.Function.MemorySize: 512)에서
+# 돌아가는데, AWS Lambda는 1769MB당 vCPU 1개를 배정하므로 512MB에서는 실제
+# 가용 코어가 1개 미만입니다. parallelism을 4로 두면 코어가 없는데 스레드만
+# 늘려 지연시간만 늘고 의도한 보안 강도도 안 나오므로 parallelism=1로 고정합니다.
+# time_cost·memory_cost는 OWASP 권장 최소값(Argon2id, 19MiB/t=2)을 그대로 사용합니다.
+# Lambda 메모리를 올리면 parallelism도 같이 재검토해야 합니다.
+_password_hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 
 SESSION_COOKIE_NAME = "admin_session"
 TOTP_ISSUER = "FloatingJob Admin"

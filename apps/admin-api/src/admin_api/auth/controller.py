@@ -8,10 +8,12 @@ from aws_lambda_powertools.utilities.data_classes import APIGatewayProxyEventV2
 
 from admin_api.auth.schemas import (
     AcceptInviteRequest,
+    ErrorResponse,
     InviteAdminRequest,
     InviteAdminResponse,
     LoginRequest,
     MeResponse,
+    StatusResponse,
     TotpConfirmRequest,
     TotpSetupResponse,
 )
@@ -53,25 +55,25 @@ def _unauthorized(message: str = "Not authenticated") -> Response[Any]:
     return Response(
         status_code=HTTPStatus.UNAUTHORIZED,
         content_type=content_types.APPLICATION_JSON,
-        body={"message": message},
+        body=ErrorResponse(message=message),
     )
 
 
 @router.post("/login")
-def login(body: LoginRequest) -> Response[dict[str, str]]:
+def login(body: LoginRequest) -> Response[StatusResponse | ErrorResponse]:
     try:
         token = _service.login(body.email, body.password, body.totp_code)
     except InvalidCredentialsError:
         return Response(
             status_code=HTTPStatus.UNAUTHORIZED,
             content_type=content_types.APPLICATION_JSON,
-            body={"message": "Invalid email, password, or TOTP code"},
+            body=ErrorResponse(message="Invalid email, password, or TOTP code"),
         )
 
     return Response(
         status_code=HTTPStatus.OK,
         content_type=content_types.APPLICATION_JSON,
-        body={"status": "ok"},
+        body=StatusResponse(),
         cookies=[
             Cookie(
                 name=SESSION_COOKIE_NAME,
@@ -87,7 +89,7 @@ def login(body: LoginRequest) -> Response[dict[str, str]]:
 
 
 @router.get("/me")
-def me() -> Response[MeResponse | dict[str, str]]:
+def me() -> Response[MeResponse | ErrorResponse]:
     admin = _require_admin()
     if admin is None:
         return _unauthorized()
@@ -100,7 +102,7 @@ def me() -> Response[MeResponse | dict[str, str]]:
 
 
 @router.post("/logout")
-def logout() -> Response[dict[str, str]]:
+def logout() -> Response[StatusResponse]:
     token = _read_session_token(_current_event().cookies)
     if token:
         _service.logout(token)
@@ -108,7 +110,7 @@ def logout() -> Response[dict[str, str]]:
     return Response(
         status_code=HTTPStatus.OK,
         content_type=content_types.APPLICATION_JSON,
-        body={"status": "ok"},
+        body=StatusResponse(),
         cookies=[
             Cookie(
                 name=SESSION_COOKIE_NAME,
@@ -124,7 +126,7 @@ def logout() -> Response[dict[str, str]]:
 
 
 @router.post("/totp/setup")
-def setup_totp() -> Response[TotpSetupResponse | dict[str, str]]:
+def setup_totp() -> Response[TotpSetupResponse | ErrorResponse]:
     admin = _require_admin()
     if admin is None:
         return _unauthorized()
@@ -138,7 +140,7 @@ def setup_totp() -> Response[TotpSetupResponse | dict[str, str]]:
 
 
 @router.post("/totp/confirm")
-def confirm_totp(body: TotpConfirmRequest) -> Response[dict[str, str]]:
+def confirm_totp(body: TotpConfirmRequest) -> Response[StatusResponse | ErrorResponse]:
     admin = _require_admin()
     if admin is None:
         return _unauthorized()
@@ -149,18 +151,18 @@ def confirm_totp(body: TotpConfirmRequest) -> Response[dict[str, str]]:
         return Response(
             status_code=HTTPStatus.BAD_REQUEST,
             content_type=content_types.APPLICATION_JSON,
-            body={"message": "Invalid or missing TOTP setup"},
+            body=ErrorResponse(message="Invalid or missing TOTP setup"),
         )
 
     return Response(
         status_code=HTTPStatus.OK,
         content_type=content_types.APPLICATION_JSON,
-        body={"status": "ok"},
+        body=StatusResponse(),
     )
 
 
 @router.post("/admins/invite")
-def invite_admin(body: InviteAdminRequest) -> Response[InviteAdminResponse | dict[str, str]]:
+def invite_admin(body: InviteAdminRequest) -> Response[InviteAdminResponse | ErrorResponse]:
     admin = _require_admin()
     if admin is None:
         return _unauthorized()
@@ -171,7 +173,7 @@ def invite_admin(body: InviteAdminRequest) -> Response[InviteAdminResponse | dic
         return Response(
             status_code=HTTPStatus.CONFLICT,
             content_type=content_types.APPLICATION_JSON,
-            body={"message": "Email already registered"},
+            body=ErrorResponse(message="Email already registered"),
         )
 
     return Response(
@@ -182,18 +184,18 @@ def invite_admin(body: InviteAdminRequest) -> Response[InviteAdminResponse | dic
 
 
 @router.post("/admins/accept-invite")
-def accept_invite(body: AcceptInviteRequest) -> Response[dict[str, str]]:
+def accept_invite(body: AcceptInviteRequest) -> Response[StatusResponse | ErrorResponse]:
     try:
         _service.accept_invite(body.token, body.password)
     except InvalidInviteError:
         return Response(
             status_code=HTTPStatus.BAD_REQUEST,
             content_type=content_types.APPLICATION_JSON,
-            body={"message": "Invalid or expired invite"},
+            body=ErrorResponse(message="Invalid or expired invite"),
         )
 
     return Response(
         status_code=HTTPStatus.CREATED,
         content_type=content_types.APPLICATION_JSON,
-        body={"status": "ok"},
+        body=StatusResponse(),
     )

@@ -52,8 +52,13 @@ class AuthService:
                 if not verify_totp_code(admin.totp_secret, totp_code):
                     raise InvalidCredentialsError
 
+            session_repo = SessionRepository(session)
+            # 로그아웃 없이 방치된 세션은 별도로 지울 계기가 없으므로, 새 세션을
+            # 만드는 시점에 얹어 만료된 것들을 같이 청소합니다(기회적 정리).
+            session_repo.delete_expired(datetime.now(UTC))
+
             token = generate_token()
-            SessionRepository(session).create(
+            session_repo.create(
                 admin_id=admin.id,
                 token_hash=hash_token(token),
                 expires_at=datetime.now(UTC) + SESSION_TTL,

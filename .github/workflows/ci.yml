@@ -52,6 +52,22 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: floatingjob
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_BACKEND: postgres
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5433/floatingjob
     steps:
       - uses: actions/checkout@v7
 
@@ -60,5 +76,7 @@ jobs:
           enable-cache: true
 
       - run: uv sync --locked
+
+      - run: uv run --package database alembic upgrade head
 
       - run: uv run pytest
