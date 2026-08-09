@@ -52,6 +52,25 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    # Repository·Migration까지 검증하는 인증 테스트에는 실제 PostgreSQL이 필요합니다.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: floatingjob
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_BACKEND: postgres
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5433/floatingjob
+      # 테스트 프로세스에서만 쓰는 키이며 배포 환경의 JWT 비밀키가 아닙니다.
+      AUTH_JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
     steps:
       - uses: actions/checkout@v7
 
@@ -60,5 +79,9 @@ jobs:
           enable-cache: true
 
       - run: uv sync --locked
+
+      # 테스트 전에 빈 PostgreSQL을 실제 애플리케이션 스키마와 같은 상태로 만듭니다.
+      - run: uv run --package database alembic upgrade head
+        working-directory: packages/database
 
       - run: uv run pytest

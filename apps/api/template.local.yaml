@@ -64,6 +64,8 @@ Resources:
           DATABASE_URL: ""
           DSQL_ENDPOINT: ""
           DSQL_USER: ""
+          # 로컬 apps/api/.env에서 32자 이상의 비밀값을 주입합니다.
+          AUTH_JWT_SECRET: ""
       Events:
         AnyRoute:
           Type: HttpApi
