@@ -48,3 +48,4 @@
 
 | 문서 | 설명 |
 |---|---|
+| [0002](docs/decisions/0002-user-jwt-authentication.md) | 일반 사용자 비밀번호는 애플리케이션 DB에서 관리하고, 요청 인증에는 짧은 수명의 JWT를 사용한다. |
